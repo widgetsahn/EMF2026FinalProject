@@ -2,48 +2,45 @@
 
 import scipy.sparse as sp
 
-from magnetic_model import FloatArray, MagneticModel
-
+import numpy as np #we need all the math
+from simulation_config import SimulationConfig #need the simulation config so we can adequately size our grid spaces...
+from magnetic_model import FloatArray, MagneticModel #used to look at the magnetic model
+from copy import deepcopy #used so we can make fully blind copies of objects. kinda weird how python doesnt do that itself!
 
 class MagnetostaticSolver:
-    """Own the discrete solve, its results, and conservative verification.
 
-        TODO: Initialize every private attribute in __init__. Implement solving,
-        read-only result access, and Ampere checks without mixing in plotting.
-    """
 
     def __init__(self, model: MagneticModel) -> None:
-        """Initialize the solver's complete instance state before solve() is called.
+        
+        #private arguments
+        self._isready = False
+        #make sure that the dude who is calling this ended up using a proper item (magnetic model)
+        if not isinstance(model, MagneticModel):
+            raise TypeError("MagnetostaticSolver: Model must be a MagneticModel")
 
-        What this function should do:
-            Validate and store model as self._model. Initialize self._K, self._rhs,
-            self._A, self._Bx, self._By, and self._B to None to represent an unsolved
-            state. Initialize self._rx and self._ry from adjacent permeability
-            samples, retaining the coefficient rule 2 / (mu_left + mu_right), and
-            its vertical equivalent. These are face reluctivities in m/H, with
-            shapes (n, n-1) and (n-1, n). Validate that they are finite and positive,
-            then make them read-only. Declare all stored attributes here; later
-            methods should update existing attributes rather than introduce new ones.
 
-        Arguments:
-            model: MagneticModel with a valid, fixed grid and material/current maps.
+        #private arguments
+        self.__model = deepcopy(model) #get a reference to the model, make a deep copy in case someone else calls this wrong
 
-        Returns:
-            None. Store initialized solver state on self; do not solve the system or
-            return a separate solver instance from this method.
-
-        TODO: Implement constructor validation, state initialization, and coefficients.
-        """
-        # TODO: Replace this placeholder with the documented implementation.
+        self._isready = True #after the check we can set isready to true
+        print("MagnetostaticSolver: Initialize Magnetic Model, ready for processing")
         pass
 
-    def CalculateA(self) -> solver:
+
+    def CalculateA(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        x = np.ndarray(0)
+        y = np.ndarray(0)
+        Az = np.ndarray(0)
         "Calculate the Vector Magnetic Potential"
         "Return a solver class object result"
-        pass
-
-    def CalculateB(self) -> solver:
+        return x, y, Az
+    
+    def CalculateB(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        x = np.ndarray(0)
+        y = np.ndarray(0)
+        Bx = np.ndarray(0)
+        By = np.ndarray(0)
         "Calculate the Scalar Magnetic Potential"
         "Return a solver class object result"
-        pass
-        
+        return x, y, Bx, By
+
