@@ -1,5 +1,6 @@
 """TODO skeleton: simulation settings and configuration validation."""
 
+import numpy as np # we need ALL the math!
 
 class SimulationConfig:
     """Hold the physical settings used by the model and solver.
@@ -83,3 +84,9 @@ class SimulationConfig:
         """
         # TODO: Implement the validation contract described above.
         pass
+
+    def construct(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        x = np.ndarray(0)
+        y = np.ndarray(0)
+        u = np.ndarray(0)
+        return x, y, u

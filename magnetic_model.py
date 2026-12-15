@@ -45,3 +45,11 @@ class MagneticModel:
         """
         # TODO: Replace this placeholder with the documented implementation.
         pass
+
+    # TODO: make constructor read the simulation config and give x,y,u, and I data
+    def construct(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        x = np.ndarray(0)
+        y = np.ndarray(0)
+        u = np.ndarray(0)
+        current = np.ndarray(0)
+        return x, y, u, current

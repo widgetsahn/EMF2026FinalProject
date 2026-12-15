@@ -24,18 +24,27 @@ class MagnetostaticSolver:
 
         self._isready = True #after the check we can set isready to true
         print("MagnetostaticSolver: Initialize Magnetic Model, ready for processing")
-        pass
 
 
     def CalculateA(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        x = np.ndarray(0)
-        y = np.ndarray(0)
-        Az = np.ndarray(0)
-        "Calculate the Vector Magnetic Potential"
-        "Return a solver class object result"
+        print("MagnetostaticSolver.CalculateA(): Calculating A field...")
+        
+        x = np.ndarray(0) #the x coordinate of the object/point
+        y = np.ndarray(0) #the y coordinate of the object/point
+        Az = np.ndarray(0) #the Magnetic Potential in the Z direction AT that object/point
+        u = np.ndarray(0) #the permeability AT that x-y point. 
+        currenti = np.ndarray(0) #the current flowing AT that x-y point. (positive for +z and negative for -z)
+
+
+        print("MagnetostaticSolver.CalculateA(): parsing x,y, I and permeability data...")
+        x, y, u, currenti = self.__model.construct()
+
+
+        
         return x, y, Az
     
     def CalculateB(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        print("MagnetostaticSolver.CalculateB(): Calculating B field..." )
         x = np.ndarray(0)
         y = np.ndarray(0)
         Bx = np.ndarray(0)
