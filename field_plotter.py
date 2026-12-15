@@ -1,119 +1,47 @@
-"""TODO skeleton: geometry overlays and the six-panel field figure."""
-
-from matplotlib.axes import Axes
-from matplotlib.figure import Figure
-
-from magnetic_model import FloatArray
-from magnetostatic_solver import MagnetostaticSolver
+#!/usr/bin/env python
 
 
+import matplotlib
+from matplotlib.patches import Polygon, Rectangle
+from matplotlib.pyplot import axis
+
+# class that we will use when we want to plot the fields that are calculated 
+# via our soler program, megnetostatic_solver.p and magnetic_model.py
 class FieldPlotter:
-    """Convert solved SI data into the original six visualization panels.
+    # constructor of the class, we're gonna be pulling from
+    #
+    def __init__(self, config, model, solver):
+        # references to the solver and the actual model that we will be using 
+        # as an input 
+        #
+        self.solver = solver
+        self.model = model
 
-        TODO: Initialize references in __init__. Implement drawing helpers and
-        return a figure from create_figure(); keep display/saving in main().
-    """
+        # grid in cm, for plotting
+        #
+        self.x = self._model.X * 100
+        self.y = self._model.Y * 100
+        self.half = config.square_half_width * 100   
+        self.side = config.conductor_side * 100      
 
-    def __init__(self, solver: MagnetostaticSolver) -> None:
-        """Initialize references needed to plot a solved model.
+    # draw_geometry method that will be used to plot the geometry of the
+    # model (for our case just the two conductors and the iron triangles in
+    # the top left and bottom right)
+    #
+    def draw_geometry(self):
+        # iron triangles
+    #
+    self.add_patch(Polygon([(-5, 0), (-5, 5), (0, 5)], fill=False, hatch="//"))
+    axis.add_patch(Polygon([(0, -5), (5, -5), (5, 0)], fill=False, hatch="//"))
+    # conductors: (center x, center y, symbol for current direction)
+    #
+    for cx, cy, symbol in [(2.5, 2.5, "⊙"), (-2.5, -2.5, "⊗")]:
+        axis.add_patch(Rectangle((cx - 0.5, cy - 0.5), 1, 1, fill=False, lw=1.5))
+        axis.text(cx, cy, symbol, ha="center", va="center", fontsize=16)
+    axis.set_xlim(-5, 5)
+    axis.set_ylim(-5, 5)
+    axis.set_xlabel("x (cm)")
+    axis.set_ylabel("y (cm)"
 
-        What this function should do:
-            Validate that solver is a MagnetostaticSolver and call its solved-state
-            guard. Initialize self._solver to the supplied solver and self._model
-            to its associated model. Declare all persistent plotter attributes in
-            this constructor. Do not create, show, or save a figure during setup.
-
-        Arguments:
-            solver: Solver that has already completed a successful solve().
-
-        Returns:
-            None. Store references on self rather than returning a figure or solver.
-
-        TODO: Implement plotter validation and reference initialization.
-        """
-        # TODO: Replace this placeholder with the documented implementation.
-        pass
-
-    def _draw_geometry(self, ax: Axes, analytical: bool = False) -> None:
-        """Overlay material outlines and conductor markers on an existing 2D axes.
-
-        What this function should do:
-            Read geometry from self._model.config and convert lengths from meters
-            to centimeters. For the numerical view, outline/hatch the two iron
-            triangles and outline the square conductors. For the analytical view,
-            omit iron and use equal-area circular conductor outlines. Add current
-            direction signs, label x/y axes in cm, set the assignment-square limits,
-            and use an equal aspect ratio. Do not recalculate any magnetic fields.
-
-        Arguments:
-            ax: Existing Matplotlib 2D Axes to modify.
-            analytical: False for numerical geometry; True for circular-wire geometry.
-
-        Returns:
-            None. Add drawing artists and formatting directly to ax; leave figure
-            creation, display, and saving to other functions.
-
-        TODO: Implement geometry overlays, signs, axis labels, and limits.
-        """
-        # TODO: Replace this placeholder with the documented implementation.
-        pass
-
-    def _draw_contour(
-        self, ax: Axes, xx: FloatArray, yy: FloatArray, data: FloatArray,
-        title: str, label: str, cmap: str = "viridis",
-        levels: int | FloatArray = 30, analytical: bool = False,
-    ) -> None:
-        """Draw one filled contour panel with geometry and a labeled colorbar.
-
-        What this function should do:
-            Plot data at the supplied xx/yy coordinates using the selected contour
-            levels and colormap. Overlay geometry through _draw_geometry(), set the
-            panel title, and add a labeled colorbar to the axes' parent figure.
-            Use input arrays as supplied; unit conversion belongs to create_figure().
-
-        Arguments:
-            ax: Existing Matplotlib axes that should receive this contour panel.
-            xx: 2D x-coordinate grid in cm, with the same shape as data.
-            yy: 2D y-coordinate grid in cm, with the same shape as data.
-            data: 2D scalar values to display; units are described by label.
-            title: Text to use as the panel title.
-            label: Colorbar text including the displayed physical unit.
-            cmap: Matplotlib colormap name; default is 'viridis'.
-            levels: Number of contour levels or a strictly increasing level array.
-            analytical: Select numerical or analytical geometry overlays.
-
-        Returns:
-            None. Modify ax and its parent figure directly; do not return the field
-            data, call show(), save a file, or modify solver arrays.
-
-        TODO: Implement filled contours, geometry overlay, title, and colorbar.
-        """
-        # TODO: Replace this placeholder with the documented implementation.
-        pass
-
-    def create_figure(self) -> Figure:
-        """Build the complete six-panel comparison figure from solved field data.
-
-        What this function should do:
-            Crop results to the assignment square. Convert plotting copies of x/y
-            to cm, B to microtesla, and Az to microtesla*m without changing stored
-            SI arrays. Produce the original six panels: normalized B direction
-            arrows; numerical |B| with iron; a 3D view of z-directed relative Az;
-            numerical |Az|; analytical |B| without iron; and numerical |B| minus
-            analytical |B|. Share magnitude contour levels between the two |B|
-            panels and use a symmetric difference scale. Handle zero-current data
-            without dividing by zero or creating repeated contour levels. The last
-            panel compares scalar magnitudes, not the magnitude of a vector difference.
-
-        Arguments:
-            self: Plotter linked to a successful solver and its physical model.
-
-        Returns:
-            A Matplotlib Figure containing six data panels and four colorbars.
-            Return the figure without saving, showing, or closing it; main() owns
-            those operations and the figure's eventual cleanup.
-
-        TODO: Implement figure construction, all panels, scaling, and zero-field handling.
-        """
-        # TODO: Replace this placeholder with the documented implementation.
-        pass
+    def plot_graph(x, y, data, title, kind):
+    
