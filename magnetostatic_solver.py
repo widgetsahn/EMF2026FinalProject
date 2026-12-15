@@ -1,6 +1,5 @@
 """TODO skeleton: sparse magnetostatic solver and result-access properties."""
 
-import scipy.sparse as sp
 
 import numpy as np #we need all the math
 from simulation_config import SimulationConfig #need the simulation config so we can adequately size our grid spaces...
@@ -38,6 +37,9 @@ class MagnetostaticSolver:
 
         print("MagnetostaticSolver.CalculateA(): parsing x,y, I and permeability data...")
         x, y, u, currenti = self.__model.construct()
+
+        #now that we have our I and u values for our coordinates, we can iterate through and find where the currents are located
+        
 
 
         
