@@ -1,47 +1,59 @@
 #!/usr/bin/env python
 
-
-import matplotlib
+import numpy as np
+import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon, Rectangle
-from matplotlib.pyplot import axis
 
 # class that we will use when we want to plot the fields that are calculated 
 # via our soler program, megnetostatic_solver.p and magnetic_model.py
 class FieldPlotter:
-    # constructor of the class, we're gonna be pulling from
+    # constructor: pulls sizes from the config and the grid from the solver
     #
-    def __init__(self, config, model, solver):
-        # references to the solver and the actual model that we will be using 
-        # as an input 
-        #
-        self.solver = solver
-        self.model = model
+    # store the config sizes and the grid, all in cm
+    #
+    def __init__(self, config, x, y):
+        self.config = config
+        self.x = x * 100
+        self.y = y * 100
+        self.h = config.square_half_width * 100
 
-        # grid in cm, for plotting
-        #
-        self.x = self._model.X * 100
-        self.y = self._model.Y * 100
-        self.half = config.square_half_width * 100   
-        self.side = config.conductor_side * 100      
+    #function to draw the conductors adn the triangles shown in the figure that
+    # was provided to us 
+    #
+    def draw_geometry(self, ax):
+        h = self.h
+        s = self.config.conductor_side * 100
+        ax.add_patch(Polygon([(-h, 0), (-h, h), (0, h)], fill=False))
+        ax.add_patch(Polygon([(0, -h), (h, -h), (h, 0)], fill=False))
+        for cx, cy, current in self.config.conductors:
+            cx, cy = cx * 100, cy * 100
+            ax.add_patch(Rectangle((cx - s/2, cy - s/2), s, s, fill=False))
+            ax.text(cx, cy, "⊙" if current > 0 else "⊗", ha="center", va="center")
+        ax.set_xlim(-h, h)
+        ax.set_ylim(-h, h)
 
-    # draw_geometry method that will be used to plot the geometry of the
-    # model (for our case just the two conductors and the iron triangles in
-    # the top left and bottom right)
+    # one plot: "quiver" for B, "contour" for everything else
     #
-    def draw_geometry(self):
-        # iron triangles
-    #
-    self.add_patch(Polygon([(-5, 0), (-5, 5), (0, 5)], fill=False, hatch="//"))
-    axis.add_patch(Polygon([(0, -5), (5, -5), (5, 0)], fill=False, hatch="//"))
-    # conductors: (center x, center y, symbol for current direction)
-    #
-    for cx, cy, symbol in [(2.5, 2.5, "⊙"), (-2.5, -2.5, "⊗")]:
-        axis.add_patch(Rectangle((cx - 0.5, cy - 0.5), 1, 1, fill=False, lw=1.5))
-        axis.text(cx, cy, symbol, ha="center", va="center", fontsize=16)
-    axis.set_xlim(-5, 5)
-    axis.set_ylim(-5, 5)
-    axis.set_xlabel("x (cm)")
-    axis.set_ylabel("y (cm)"
+    def plot_graph(self, data, title, kind="contour"):
+         if kind == "quiver3d":
+            # A only has a z part, so arrows start on the x-y plane and point up/down
+            #
+            fig = plt.figure()
+            ax = fig.add_subplot(111, projection="3d")
+            k = 8   # every 8th point, 3D arrows crowd fast
+            x, y, az = self.x[::k, ::k], self.y[::k, ::k], data[::k, ::k]
+            ax.quiver(x, y, 0 * az, 0 * az, 0 * az, az, normalize=False)
+            ax.set_xlabel("x (cm)")
+            ax.set_ylabel("y (cm)")
+            ax.set_zlabel("A_z")
+            ax.set_title(title)
+            return
 
-    def plot_graph(x, y, data, title, kind):
-    
+        fig, ax = plt.subplots()
+        if kind == "quiver":
+            ax.quiver(self.x, self.y, data[0], data[1])
+        else:
+            ax.clabel(ax.contour(self.x, self.y, data, levels=20, linestyles="dotted"))
+        self.draw_geometry(ax)
+        ax.set_title(title)
+        ax.set_aspect("equal")
