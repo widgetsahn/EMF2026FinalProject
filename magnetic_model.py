@@ -45,29 +45,3 @@ class MagneticModel:
         """
         # TODO: Replace this placeholder with the documented implementation.
         pass
-
-    def analytical_field(self) -> tuple[FloatArray, FloatArray, FloatArray]:
-        """Calculate the comparison magnetic field for circular wires without iron.
-
-        What this function should do:
-            Use the existing self.X/self.Y grid without modifying it. Replace each
-            square conductor with a circular cross section of the same area, so
-            radius = conductor_side / sqrt(pi). Assume uniform current density,
-            relative permeability 1, infinitely long wires, and unbounded air.
-            Compute each wire's tangential field with the right-hand rule: magnitude
-            increases linearly with radius inside the wire and falls as 1/r outside.
-            Superpose the vector components before computing their magnitude.
-            Avoid division by zero at wire centers. This comparison is a different
-            physical model from the numerical case, not a discretization-error test.
-
-        Arguments:
-            self: Model containing the grid, conductor positions, sizes, and currents.
-
-        Returns:
-            A tuple (Bx, By, magnitude) of three float arrays, each shaped (n, n).
-            All three arrays use tesla. magnitude must equal hypot(Bx, By).
-
-        TODO: Implement analytical field calculation and return all three arrays.
-        """
-        # TODO: Replace this placeholder with the documented implementation.
-        pass
