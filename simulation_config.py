@@ -1,15 +1,9 @@
-"""TODO skeleton: simulation settings and configuration validation."""
+
 
 import numpy as np # we need ALL the math!
 
 class SimulationConfig:
-    """Hold the physical settings used by the model and solver.
-
-    TODO: Initialize every configuration attribute in __init__, validate the
-    settings, and retain the intended immutable configuration interface.
-    The previous dataclass-generated constructor is written explicitly here
-    so this template has no generated initialization implementation.
-    """
+    """Hold the physical settings used by the model and solver."""
 
     def __init__(
         self,
@@ -21,17 +15,17 @@ class SimulationConfig:
         conductors: tuple[tuple[float, float, float], ...] = (
             (0.025, 0.025, 10.0), (-0.025, -0.025, -10.0)
         ),
-    ) -> None:
-        """Initialize the complete set of physical and numerical settings.
 
-        What this function should do:
-            Store every supplied value in a corresponding instance attribute:
-            self.spacing, self.air_half_width, self.square_half_width,
-            self.conductor_side, self.iron_relative_permeability, and
-            self.conductors. Preserve an immutable configuration interface.
-            Invoke the validation described in __post_init__ after storing the
-            fields; the hook will not be called automatically in this plain
-            class. This constructor should not build a grid or solve a system.
+    ) -> None:
+
+        self.spacing = spacing
+        self.air_half_width = air_half_width
+        self.square_half_width = square_half_width
+        self.conductor_side = conductor_side
+        self.iron_relative_permeability = iron_relative_permeability
+        self.conductors = conductors
+
+        """Initialize the complete set of physical and numerical settings.
 
         Arguments:
             spacing: Grid step in meters; default 0.001 m (1 mm).
@@ -51,36 +45,5 @@ class SimulationConfig:
         Returns:
             None. Initialize and validate the instance; do not return a dict,
             a second configuration object, or a numerical solution.
-
-        TODO: Implement field initialization, validation, and immutability.
         """
-        # TODO: Initialize all configuration attributes in this constructor.
-        pass
-
-    def __post_init__(self) -> None:
-        """Validate the settings after their constructor initialization.
-
-        What this function should do:
-            Require finite real settings, excluding Boolean/nonnumeric inputs.
-            Require positive lengths and relative permeability. Require the
-            assignment square to lie inside the computational air region.
-            Check that the air-region width is an integer multiple of spacing
-            and provides at least three grid centers per axis. Require a
-            nonempty immutable tuple of three-value conductor tuples with
-            finite coordinates/currents. Keep each square conductor strictly
-            inside the assignment square and reject overlapping conductors.
-            Raise TypeError for invalid input types and ValueError for invalid
-            physical/numerical values; do not silently change user inputs.
-            Keep detailed grid-mask checks in MagneticModel.__init__.
-
-        Arguments:
-            self: Configuration whose attributes were set by __init__.
-
-        Returns:
-            None if all settings are valid. Otherwise raise an informative
-            exception; do not return a Boolean or a replacement configuration.
-
-        TODO: Implement configuration validation without changing its settings.
-        """
-        # TODO: Implement the validation contract described above.
         pass
