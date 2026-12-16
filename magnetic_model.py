@@ -187,4 +187,3 @@ class MagneticModel:
         current = self.J
  
         return x, y, u, current
-"
