@@ -20,14 +20,15 @@ class MagnetostaticSolver:
 
         #private arguments
         self.__model = deepcopy(model) #get a reference to the model, make a deep copy in case someone else calls this wrong
-
+        self.__Amodel = None
         self._isready = True #after the check we can set isready to true
         print("MagnetostaticSolver: Initialize Magnetic Model, ready for processing")
+        
 
 
     def CalculateA(
         self,
-        tolerance: float = 1e-10,
+        tolerance: float = 1e-9,
         max_iterations: int = 100_000,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
@@ -87,6 +88,7 @@ class MagnetostaticSolver:
                     f"CalculateA finished after {iteration} iterations. "
                     f"Largest change: {largest_change:.3e}"
                 )
+                self.__Amodel = x, y, Az
                 return x, y, Az
 
         raise RuntimeError(
@@ -111,7 +113,12 @@ class MagnetostaticSolver:
 
         # Calculate the vector potential before finding its derivatives.
         # Any error from CalculateA will stop this calculation too.
-        x, y, Az = self.CalculateA()
+        
+        if self.__Amodel is None:
+            x, y, Az = self.CalculateA()
+        else:
+            x, y, Az = self.__Amodel
+        
         h = self.__model.config.spacing
 
         print("CalculateB: A field ready. Preparing B field arrays.")
