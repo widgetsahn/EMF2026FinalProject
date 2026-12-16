@@ -49,11 +49,52 @@ class FieldPlotter:
             ax.set_title(title)
             return
 
-        fig, ax = plt.subplots()
-        if kind == "quiver":
+         fig, ax = plt.subplots()
+         if kind == "quiver":
             ax.quiver(self.x, self.y, data[0], data[1])
-        else:
+         else:
             ax.clabel(ax.contour(self.x, self.y, data, levels=20, linestyles="dotted"))
-        self.draw_geometry(ax)
-        ax.set_title(title)
-        ax.set_aspect("equal")
+         self.draw_geometry(ax)
+         ax.set_title(title)
+         ax.set_aspect("equal")
+
+# fake config so we don't depend on simulation_config.py yet
+#
+class FakeConfig:
+    square_half_width = 0.05
+    conductor_side = 0.01
+    conductors = ((0.025, 0.025, 10.0), (-0.025, -0.025, -10.0))
+
+def main():
+    config = FakeConfig()
+
+    # 2D grid in meters, like the solver would give
+    #
+    x1 = np.linspace(-0.05, 0.05, 101)
+    x, y = np.meshgrid(x1, x1)
+
+    # Az from two straight wires: Az = -mu0*I/(2*pi) * ln(r)
+    #
+    mu0 = 4e-7 * np.pi
+    Az = np.zeros_like(x)
+    for cx, cy, current in config.conductors:
+        r = np.hypot(x - cx, y - cy) + 1e-3   # +1 mm so ln(0) never happens
+        Az += -mu0 * current / (2 * np.pi) * np.log(r)
+
+    # B = curl A: Bx = dAz/dy, By = -dAz/dx
+    #
+    dAz_dy, dAz_dx = np.gradient(Az, x1, x1)
+    Bx, By = dAz_dy, -dAz_dx
+    B = np.hypot(Bx, By)
+
+    # the four plots
+    #
+    plotter = FieldPlotter(config, x, y)
+    plotter.plot_graph((Bx, By), "B field (vector)", kind="quiver")
+    plotter.plot_graph(B * 1e6, "|B| (µT)")
+    plotter.plot_graph(Az * 1e6, "A (µT·m)", kind="quiver3d")
+    plotter.plot_graph(np.abs(Az) * 1e6, "|A| (µT·m)")
+    plt.show()
+
+if __name__ == "__main__":
+    main()
