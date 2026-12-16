@@ -187,3 +187,104 @@ class MagneticModel:
         current = self.J
  
         return x, y, u, current
+
+if __name__ == "__main__":
+    from simulation_config import SimulationConfig
+
+    # Use a small grid with dimensions that are exactly representable.
+    config = SimulationConfig(
+        spacing=0.125,
+        air_half_width=0.375,
+        square_half_width=0.25,
+        conductor_side=0.125,
+        iron_relative_permeability=5000.0,
+        conductors=(
+            (0.1875, 0.1875, 10.0),
+            (-0.1875, -0.1875, -10.0),
+        ),
+    )
+
+    model = MagneticModel(config)
+    x, y, mu, J = model.construct()
+
+    # Hand-calculated cell centers:
+    # First center = -0.375 + 0.125 / 2 = -0.3125 m.
+    expected_axis = np.array([
+        -0.3125, -0.1875, -0.0625, 0.0625, 0.1875, 0.3125
+    ])
+
+    # Handwritten permeability map.
+    # Rows run from negative y to positive y.
+    # Columns run from negative x to positive x.
+    a = 4 * np.pi * 1e-7       # Air/copper permeability, H/m.
+    b = 5000.0 * a            # Iron permeability, H/m.
+
+    expected_mu = np.array([
+        [a, a, a, a, a, a],
+        [a, a, a, b, b, a],
+        [a, a, a, a, b, a],
+        [a, b, a, a, a, a],
+        [a, b, b, a, a, a],
+        [a, a, a, a, a, a],
+    ])
+
+    # Handwritten current-density map, A/m².
+    expected_J = np.array([
+        [0,    0, 0, 0,   0, 0],
+        [0, -640, 0, 0,   0, 0],
+        [0,    0, 0, 0,   0, 0],
+        [0,    0, 0, 0,   0, 0],
+        [0,    0, 0, 0, 640, 0],
+        [0,    0, 0, 0,   0, 0],
+    ], dtype=float)
+
+    # Check array dimensions before indexing them.
+    for array in (x, y, mu, J):
+        assert array.shape == (6, 6), (
+            f"Expected shape (6, 6), received {array.shape}"
+        )
+
+    # Compare every cell against the handwritten results.
+    for row in range(6):
+        for col in range(6):
+            actual = [
+                x[row, col],
+                y[row, col],
+                mu[row, col],
+                J[row, col],
+            ]
+
+            expected = [
+                expected_axis[col],  # x changes with column.
+                expected_axis[row],  # y changes with row.
+                expected_mu[row, col],
+                expected_J[row, col],
+            ]
+
+            np.testing.assert_allclose(
+                actual,
+                expected,
+                rtol=1e-12,
+                atol=0,
+                err_msg=(
+                    f"Incorrect [x, y, mu, J] "
+                    f"at row {row}, column {col}"
+                ),
+            )
+
+    # Verify that integrating J over each conductor gives its current.
+    cell_area = config.spacing ** 2
+
+    np.testing.assert_allclose(
+        [
+            J[4, 4] * cell_area,
+            J[1, 1] * cell_area,
+        ],
+        [10.0, -10.0],
+        rtol=1e-12,
+        atol=0,
+        err_msg="Integrated conductor currents are incorrect",
+    )
+
+    print("PASS: All 36 cells match the handwritten results.")
+    print("PASS: Conductor currents integrate to +10 A and -10 A.")
