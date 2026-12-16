@@ -7,7 +7,7 @@ class SimulationConfig:
 
     def __init__(
         self,
-        spacing: float = 0.001,
+        spacing: float = 0.01,
         air_half_width: float = 0.15,
         square_half_width: float = 0.05,
         conductor_side: float = 0.01,

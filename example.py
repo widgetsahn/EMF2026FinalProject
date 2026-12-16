@@ -23,40 +23,62 @@ estimate for the same physical problem.
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-
+import numpy as np
 from simulation_config import SimulationConfig
 from magnetic_model import MagneticModel
 from magnetostatic_solver import MagnetostaticSolver
 from field_plotter import FieldPlotter
 
 
-"""TODO skeleton: application entry point; no simulation is implemented yet."""
 
 
 def main() -> None:
-    """Coordinate the completed simulation and its user-visible output.
+    config = SimulationConfig()
+    model = MagneticModel(config)
+    solver = MagnetostaticSolver(model)
 
-    What this function should do:
-        Create a SimulationConfig, then a MagneticModel and MagnetostaticSolver.
-        Call solve() and print_diagnostics(). Create a FieldPlotter and obtain
-        its figure. Save the plot as group4_field_plots.png beside this script,
-        then show the figure. Use appropriate cleanup so the figure is closed
-        after use, including when saving or displaying raises an exception.
-        Keep physics calculations inside their respective classes.
+    # Calculate A once, then use it to calculate B.
+    x, y, Az = solver.CalculateA()
+    x, y, Bx, By = solver.CalculateB()
 
-    Arguments:
-        None. Use the configuration class for the assignment's default settings.
+    plotter = FieldPlotter(config, x, y)
 
-    Returns:
-        None. The completed entry point should produce diagnostic text, a saved
-        image, and a displayed figure, rather than return numerical arrays.
+    # Convert B from teslas to microteslas for display.
+    Bx_uT = Bx * 1e6
+    By_uT = By * 1e6
+    B_magnitude_uT = np.hypot(Bx_uT, By_uT)
 
-    TODO: Implement application setup, execution, output, and figure cleanup.
-    """
-    # TODO: Replace this placeholder with the documented implementation.
-    pass
+    # Window 1: B as a 2D quiver plot.
+    plotter.plot_graph(
+        (Bx_uT, By_uT),
+        title="B Field — 2D Quiver (µT)",
+        kind="quiver",
+    )
+
+    # Window 2: B magnitude as a 2D contour plot.
+    plotter.plot_graph(
+        B_magnitude_uT,
+        title="B Magnitude — Contour (µT)",
+        kind="contour",
+    )
+
+    # Window 3: Az as a 2D contour plot.
+    plotter.plot_graph(
+        Az,
+        title="Az — Contour (Wb/m)",
+        kind="contour",
+    )
+
+    # Window 4: A as z-directed arrows in 3D.
+    plotter.plot_graph(
+        Az,
+        title="A Field — 3D Quiver (Wb/m)",
+        kind="quiver3d",
+    )
+
+    # Display all four windows together.
+    plt.show()
 
 
 if __name__ == "__main__":
     main()
-
