@@ -35,13 +35,16 @@ class FieldPlotter:
     # one plot: "quiver" for B, "contour" for everything else
     #
     def plot_graph(self, data, title, kind="contour"):
-         if kind == "quiver3d":
-            # A only has a z part, so arrows start on the x-y plane and point up/down
-            #
+        if kind == "quiver3d":
+            # A has only a z component.
             fig = plt.figure()
             ax = fig.add_subplot(111, projection="3d")
-            k = 8   # every 8th point, 3D arrows crowd fast
-            x, y, az = self.x[::k, ::k], self.y[::k, ::k], data[::k, ::k]
+
+            k = 8
+            x = self.x[::k, ::k]
+            y = self.y[::k, ::k]
+            az = data[::k, ::k]
+
             ax.quiver(x, y, 0 * az, 0 * az, 0 * az, az, normalize=False)
             ax.set_xlabel("x (cm)")
             ax.set_ylabel("y (cm)")
@@ -50,10 +53,14 @@ class FieldPlotter:
             return
 
         fig, ax = plt.subplots()
+
         if kind == "quiver":
             ax.quiver(self.x, self.y, data[0], data[1])
         else:
-            ax.clabel(ax.contour(self.x, self.y, data, levels=20, linestyles="dotted"))
+            ax.clabel(
+                ax.contour(self.x, self.y, data, levels=20, linestyles="dotted")
+            )
+
         self.draw_geometry(ax)
         ax.set_title(title)
         ax.set_aspect("equal")
