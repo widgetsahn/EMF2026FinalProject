@@ -52,7 +52,6 @@ class FieldPlotter:
             ax.set_title(title)
             return
 
-        fig, ax = plt.subplots()
         if kind == "surface":
             # keep only the ±5 cm square
             #
@@ -69,7 +68,8 @@ class FieldPlotter:
             ax.set_zlabel("A_z (µT·m)")
             ax.set_title(title)
             return
-
+    
+        fig, ax = plt.subplots()
         if kind == "quiver":
             ax.quiver(self.x, self.y, data[0], data[1])
         else:
