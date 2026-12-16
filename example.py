@@ -72,8 +72,8 @@ def main() -> None:
     # Window 4: A as z-directed arrows in 3D.
     plotter.plot_graph(
         Az,
-        title="A Field — 3D Quiver (Wb/m)",
-        kind="quiver3d",
+        title="A Field — 3D Surface (Wb/m)",
+        kind="surface",
     )
 
     # Display all four windows together.

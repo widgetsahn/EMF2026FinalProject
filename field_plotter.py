@@ -53,6 +53,22 @@ class FieldPlotter:
             return
 
         fig, ax = plt.subplots()
+        if kind == "surface":
+            # keep only the ±5 cm square
+            #
+            m = np.abs(self.x[0]) <= self.h
+            x = self.x[np.ix_(m, m)]
+            y = self.y[np.ix_(m, m)]
+            z = data[np.ix_(m, m)]
+
+            fig = plt.figure()
+            ax = fig.add_subplot(111, projection="3d")
+            ax.plot_surface(x, y, z, cmap="magma")
+            ax.set_xlabel("x (cm)")
+            ax.set_ylabel("y (cm)")
+            ax.set_zlabel("A_z (µT·m)")
+            ax.set_title(title)
+            return
 
         if kind == "quiver":
             ax.quiver(self.x, self.y, data[0], data[1])
