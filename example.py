@@ -59,8 +59,8 @@ def main() -> None:
     plotter.plot_graph(
         B_magnitude_uT,
         title="B Magnitude — Contour (µT)",
-        kind="contour",
-    )
+        kind="contour", levels=10)
+
 
     # Window 3: Az as a 2D contour plot.
     plotter.plot_graph(

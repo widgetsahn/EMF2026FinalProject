@@ -34,7 +34,7 @@ class FieldPlotter:
 
     # one plot: "quiver" for B, "contour" for everything else
     #
-    def plot_graph(self, data, title, kind="contour"):
+    def plot_graph(self, data, title, kind="contour",levels=20):
         if kind == "quiver3d":
             # A has only a z component.
             fig = plt.figure()
@@ -72,9 +72,9 @@ class FieldPlotter:
         fig, ax = plt.subplots()
         if kind == "quiver":
             ax.quiver(self.x, self.y, data[0], data[1])
-        else:
+        if kind == "contour":
             ax.clabel(
-                ax.contour(self.x, self.y, data, levels=20, linestyles="dotted")
+                ax.contour(self.x, self.y, data, levels, linestyles="dotted")
             )
 
         self.draw_geometry(ax)
